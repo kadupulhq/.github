@@ -75,8 +75,10 @@ jobs:
             echo "::error::Tag '$tag' is not a semantic version. Expected vMAJOR.MINOR.PATCH." >&2
             exit 1
           fi
-          prerelease=false
-          case "$version" in *-*) prerelease=true ;; esac
+          case "$version" in
+            *-*) prerelease=true ;;
+            *) prerelease=false ;;
+          esac
           echo "version=$version"       >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
           echo "Releasing $version (prerelease=$prerelease)"
