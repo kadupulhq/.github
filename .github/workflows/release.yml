@@ -103,7 +103,7 @@ jobs:
               if (grab) exit
               heading = $0
               sub(/^## +\[?/, "", heading)
-              sub(/[] \t].*$/, "", heading)
+              sub(/[] \t\r:].*$/, "", heading)
               if (heading == v) grab = 1
               next
             }
