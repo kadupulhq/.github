@@ -1,8 +1,9 @@
 # Getting help
 
 Kadupul is in development and has no supported release yet. Help comes from
-maintainers and other users as time allows; there is no paid support and no
-response-time commitment outside the security policy.
+maintainers and other users as time allows. There is no paid support and no
+response-time commitment; the security policy states its own acknowledgement
+target.
 
 | You have | Go to |
 |---|---|
