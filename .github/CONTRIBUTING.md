@@ -44,6 +44,11 @@ Before handing off or merging a GitHub change, verify its title, description,
 labels, issue links, head commit, checks, review state, and thread-resolution
 state using GitHub's records.
 
+## Releases
+
+A release is a semantic-version tag pushed by a maintainer. The shared workflow
+and the steps are described in [docs/releasing.md](https://github.com/kadupulhq/.github/blob/main/docs/releasing.md).
+
 ## Documentation and security
 
 Verify documentation against the implementation and use material whose license
