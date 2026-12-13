@@ -110,6 +110,6 @@ require that the shared workflow produced it.
 ## Changing the shared workflow
 
 A change here reaches a repository only when that repository moves its pin.
-Dependabot proposes the move. Review it as a change to the release process, and
-for a repository that verifies the signer's commit, such as Kadupul, update that
-digest in the same pull request.
+Dependabot proposes the move. Review it as a change to the release process. A
+repository that verifies the signer's commit against a value it stores
+separately from the pin must update that value in the same pull request.
