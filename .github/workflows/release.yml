@@ -96,9 +96,17 @@ jobs:
             exit 1
           fi
           # Take the lines between this version's heading and the next one.
+          # The heading's version is compared as text: as a pattern, 0.1.0
+          # would also match 0.1.0-alpha.1 and 0x1y0.
           notes=$(awk -v v="$VERSION" '
-            $0 ~ "^## \\[?" v "\\]?" { grab = 1; next }
-            grab && /^## / { exit }
+            /^## / {
+              if (grab) exit
+              heading = $0
+              sub(/^## +\[?/, "", heading)
+              sub(/[] \t].*$/, "", heading)
+              if (heading == v) grab = 1
+              next
+            }
             grab { print }
           ' "$CHANGELOG" | sed -e '/./,$!d')
           if [ -z "$(printf '%s' "$notes" | tr -d '[:space:]')" ]; then
