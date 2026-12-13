@@ -30,23 +30,27 @@ jobs:
   release:
     uses: kadupulhq/.github/.github/workflows/release.yml@<commit>
     permissions:
-      contents: write
+      contents: write     # create the release and upload its assets
+      packages: write     # push the image
+      id-token: write     # sign and attest with the job's OIDC identity
+      attestations: write # file provenance against the repository
 ```
 
 Pin the workflow to a full commit, not a branch. A called workflow can only
-narrow the caller's token, so the caller grants every scope the jobs it turns on
-need:
+narrow the caller's token, and GitHub checks the permissions of every job in it
+when the run starts, including the jobs an input leaves switched off. Grant all
+four scopes even when the repository publishes neither a tarball nor an image.
 
-| Input | Default | Effect | Extra permissions |
-|---|---|---|---|
-| `changelog` | `CHANGELOG.md` | File the release notes are read from. | |
-| `generate-notes` | `false` | Use GitHub's generated notes instead of the changelog. They follow the repository's own `.github/release.yml`. | |
-| `draft` | `false` | Create the release as a draft for a maintainer to publish. | |
-| `tarball` | `false` | Build a reproducible archive with runtime dependencies vendored in, attest it and attach it with its SHA-256. | `id-token: write`, `attestations: write` |
-| `image` | `false` | Build `linux/amd64` and `linux/arm64` images, push them to `ghcr.io/<owner>/<repository>`, attest and sign them. Needs a `Dockerfile`. | `packages: write`, `id-token: write`, `attestations: write` |
-| `php-version` | `8.3` | PHP the tarball's dependencies are installed with. | |
-| `hosted-runners-only` | `false` | Keep every release job on GitHub-hosted runners. | |
-| `buildkit-image`, `sbom-generator` | upstream images | Builder and SBOM generator images, for a repository that mirrors them. | |
+| Input | Default | Effect |
+|---|---|---|
+| `changelog` | `CHANGELOG.md` | File the release notes are read from. |
+| `generate-notes` | `false` | Use GitHub's generated notes instead of the changelog. They follow the repository's own `.github/release.yml`. |
+| `draft` | `false` | Create the release as a draft. The shared workflow never publishes a draft; the caller or a maintainer does. |
+| `tarball` | `false` | Build a reproducible archive with runtime dependencies vendored in, attest it and attach it with its SHA-256. Dependencies are vendored only when the repository has a `composer.lock`. |
+| `image` | `false` | Build `linux/amd64` and `linux/arm64` images, push them to `ghcr.io/<owner>/<repository>`, attest and sign them. Needs a `Dockerfile` at the repository root. |
+| `php-version` | `8.3` | PHP the tarball's dependencies are installed with. |
+| `hosted-runners-only` | `false` | Keep every release job on GitHub-hosted runners. |
+| `buildkit-image`, `sbom-generator` | upstream images | Builder and SBOM generator images, for a repository that mirrors them. |
 
 ## Cutting a release
 
@@ -71,14 +75,21 @@ when the changelog file is missing, or when it has no section for the version.
 Fix the cause and push a new tag. Do not move a tag that has been pushed: the
 attestations and image digests of a release refer to the tagged commit.
 
+Those checks run first. The release is created next, and the tarball and image
+jobs run after it, so a failure in either leaves a release without its
+artefacts, and a final release's image job may already have moved `latest`.
+Use `draft: true` when the release should not be visible until its artefacts
+are attached and checked, as Kadupul does.
+
 ## What a release contains
 
 - A GitHub release named after the tag, marked as a pre-release when the
   version has a suffix.
 - With `tarball`: `<repository>-<version>.tar.gz`, its `.sha256`, and a build
   provenance attestation filed against the repository.
-- With `image`: tags `<version>`, `<major>.<minor>` and `<major>` on
-  `ghcr.io/<owner>/<repository>`. Only a final release moves `latest`. The image
+- With `image`: a final release is tagged `<version>`, `<major>.<minor>`,
+  `<major>` and `latest` on `ghcr.io/<owner>/<repository>`. A pre-release is
+  tagged `<version>` only. The image
   index carries SLSA provenance and an SPDX SBOM, and the image is attested and
   signed with cosign using the workflow's OIDC identity, so there is no signing
   key to store or rotate.
